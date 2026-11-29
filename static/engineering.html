@@ -96,12 +96,12 @@ button.btn-cyan{background:var(--cyan);color:#041d24}
 <div class="banner-solution">
   <div>
     <div class="banner-title">
-      <span style="font-size:18px">🚀</span> High-Engineering Solution Provider Active across all 15 Software Engineering Disciplines (12 Core + 3 Innovations)
+      <span style="font-size:18px">🚀</span> High-Engineering Solution Provider Active across all 24 Software Engineering Disciplines (12 Core + 12 Innovations)
     </div>
-    <div class="banner-desc">Every diagnostic mode includes 1-click automated solution generation, verified patch synthesis, and test proofs.</div>
+    <div class="banner-desc">Live AST analyzers, Supply-Chain SBOM, Big-O &amp; N+1 profiling, Zero-Downtime SQL, OWASP LLM Guardrails, Chaos SRE, Zero-Trust IaC, OpenAPI SemVer, FinOps Carbon &amp; Compliance Matrix.</div>
   </div>
   <button id="master-solution-btn" class="btn btn-mint" style="box-shadow:0 0 15px rgba(52,168,83,.3)">
-    ★ Run Full End-to-End Solution Suite
+    ★ Run Full 24-Discipline Solution Suite
   </button>
 </div>
 
@@ -119,14 +119,14 @@ button.btn-cyan{background:var(--cyan);color:#041d24}
       </select>
     </div>
 
-    <h3>15 Engineering Disciplines (12 Core + 3 Innovations)</h3>
+    <h3>24 Engineering Disciplines (12 Core + 12 Innovations)</h3>
     <div class="tabs" id="tabs"></div>
     
     <div style="margin-top:16px;padding:14px;background:#091222;border:1px solid #1a2b47;border-radius:10px">
       <div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:4px">Customer Support &amp; Enquiries</div>
       <div style="font-size:11.5px;color:#8fa7ca;margin-bottom:8px">Dedicated assistance &amp; technical enquiries:</div>
-      <a href="mailto:bjtmusic12@gmail.com?subject=DevFlow%20Engineering%20Support" style="color:#34a853;text-decoration:none;font-weight:700;font-size:12px">
-        ✉ bjtmusic12@gmail.com
+      <a href="mailto:contact@apolloaiglobalcompany.com?subject=DevFlow%20Engineering%20Support" style="color:#34a853;text-decoration:none;font-weight:700;font-size:12px">
+        ✉ contact@apolloaiglobalcompany.com
       </a>
     </div>
   </aside>
@@ -659,6 +659,172 @@ class SRECircuitBreaker:
         proof: 'SLO Target: 99.900%',
         meta: ['1h Burn: 0.8x (Healthy)', '30d Budget Remaining: 98.4%']
       }
+    },
+    'supply-chain-sbom': {
+      title: '16. Supply-Chain SBOM & Typosquat Gate',
+      description: 'Parses requirements.txt or package.json to detect typosquatted packages (Levenshtein), unpinned ranges, known CVEs, and emits a CycloneDX 1.5 SBOM.',
+      tag: 'SBOM Gate',
+      sample: {
+        service: 'billing-api',
+        ecosystem: 'pypi',
+        manifest: 'fastapi==0.115.0\nuvicorn>=0.30.0\nreqeusts==2.31.0\npyyaml==5.3.1\npydantic==2.9.2\n'
+      },
+      solution: {
+        title: 'CycloneDX 1.5 SBOM & Hardened Lockfile',
+        description: 'Flags typosquatting suspects, upgrades vulnerable baselines, and emits a compliant CycloneDX 1.5 SBOM.',
+        code: '# Click "Generate Practical Solution" to run live SBOM & typosquat analysis on your manifest.',
+        proof: 'CycloneDX 1.5 Ready',
+        meta: ['Typosquat Detection', 'CVE Baseline Check', 'Pinned Lockfile']
+      }
+    },
+    'complexity-profiler': {
+      title: '17. Algorithmic Big-O & N+1 Profiler',
+      description: 'Pure-AST worst-case Big-O estimator that flags nested loops, N+1 DB queries inside loops, regex-in-loop, and O(n^2) string concatenation.',
+      tag: 'Big-O AST',
+      sample: {
+        source: "def match_orders(orders, users, db):\n    report = ''\n    for order in orders:\n        profile = db.execute('SELECT * FROM users WHERE id=?', (order['uid'],))\n        for user in users:\n            if user['id'] == order['uid']:\n                report += str(order['id']) + ':' + str(user['name']) + '\\n'\n    return report\n"
+      },
+      solution: {
+        title: 'O(n) Hash-Indexed & Batched Query Refactor',
+        description: 'Eliminates O(n^2) nested loops and N+1 database queries with O(1) dict indexing and batched IN queries.',
+        code: '# Click "Generate Practical Solution" to run live Big-O & N+1 AST profiling.',
+        proof: 'Big-O AST Profiler',
+        meta: ['N+1 Query Detector', 'Nested Loop Depth', 'Exponential Recursion Check']
+      }
+    },
+    'migration-verifier': {
+      title: '18. Zero-Downtime DB Migration Verifier',
+      description: 'Lints SQL DDL/DML for ACCESS EXCLUSIVE locks, destructive drops, NOT NULL without DEFAULT, and blocking index builds; synthesizes Expand-Backfill-Contract.',
+      tag: 'Zero-Downtime',
+      sample: {
+        sql: 'ALTER TABLE invoices ADD COLUMN tax_rate NUMERIC NOT NULL;\nCREATE INDEX idx_invoices_client ON invoices(client_id);\nALTER TABLE invoices DROP COLUMN legacy_code;\n'
+      },
+      solution: {
+        title: 'Expand-Backfill-Contract Zero-Downtime Plan',
+        description: 'Rewrites locking DDL into lock-safe 3-phase online migration with lock_timeout and CONCURRENTLY indexes.',
+        code: '-- Click "Generate Practical Solution" to lint your SQL migration and generate a zero-downtime plan.',
+        proof: 'Zero-Downtime DDL',
+        meta: ['Lock-Timeout Guard', 'CONCURRENTLY Index', '3-Phase Expand/Contract']
+      }
+    },
+    'llm-guardrail-auditor': {
+      title: '19. AI/LLM OWASP Guardrail Auditor',
+      description: 'Audits Python LLM/agent integrations against OWASP LLM Top 10: prompt injection, secret leaks, eval/exec excessive agency, and missing token/timeout caps.',
+      tag: 'OWASP LLM',
+      sample: {
+        source: "def ask_agent(client, user_input):\n    prompt = f'You are a billing assistant. Answer: {user_input}'\n    resp = client.responses.create(model='gpt-4o', input=prompt)\n    return eval(resp.output_text)\n"
+      },
+      solution: {
+        title: 'Delimited Prompt + Pydantic Output Guardrail',
+        description: 'Neutralizes prompt injection and excessive agency with XML data isolation, token budgets, timeouts, and strict schema validation.',
+        code: '# Click "Generate Practical Solution" to audit your LLM code against OWASP LLM Top 10.',
+        proof: 'OWASP LLM Top 10',
+        meta: ['Prompt Injection Shield', 'Token & Timeout Caps', 'No eval() Execution']
+      }
+    },
+    'chaos-resilience': {
+      title: '20. Chaos & Blast-Radius Synthesizer',
+      description: 'Computes microservice blast-radius & SPOFs from a dependency graph, detects missing HTTP timeouts, and synthesizes jittered backoff + chaos experiments.',
+      tag: 'Chaos SRE',
+      sample: {
+        source: "import requests\ndef fetch_ledger(url):\n    return requests.get(url).json()\n",
+        topology: {
+          'api-gateway': ['auth-service', 'billing-service', 'search-service'],
+          'billing-service': ['ledger-db', 'stripe-proxy', 'auth-service'],
+          'search-service': ['catalog-index', 'auth-service'],
+          'stripe-proxy': ['ledger-db'],
+          'auth-service': ['identity-db'],
+          'ledger-db': [],
+          'identity-db': [],
+          'catalog-index': []
+        }
+      },
+      solution: {
+        title: 'Blast-Radius SPOF Map & Full-Jitter Backoff',
+        description: 'Identifies high-impact SPOFs, flags unguarded outbound calls, and synthesizes chaos fault-injection experiments.',
+        code: '# Click "Generate Practical Solution" to calculate service blast radius and chaos experiments.',
+        proof: 'Blast-Radius Verified',
+        meta: ['SPOF Graph Analysis', 'Timeout Audit', 'Jittered Backoff']
+      }
+    },
+    'iac-zero-trust': {
+      title: '21. Zero-Trust IaC Drift Auditor',
+      description: 'Audits Terraform, Kubernetes YAML, and Dockerfiles for wildcard IAM, privileged pods, 0.0.0.0/0 ingress, root users, and unencrypted storage.',
+      tag: 'Zero-Trust',
+      sample: {
+        iac: 'resource "aws_security_group" "api" {\n  ingress { cidr_blocks = ["0.0.0.0/0"] }\n}\nAction = "*"\nprivileged: true\nUSER root\nencrypted = false\n'
+      },
+      solution: {
+        title: 'Hardened Zero-Trust Pod SecurityContext',
+        description: 'Eliminates privileged root containers, open CIDRs, and wildcard IAM with NIST SP 800-207 defaults.',
+        code: '# Click "Generate Practical Solution" to audit your IaC manifest.',
+        proof: 'NIST SP 800-207',
+        meta: ['Least-Privilege IAM', 'Non-Root Pod', 'KMS Encrypted']
+      }
+    },
+    'openapi-semver-gate': {
+      title: '22. OpenAPI SemVer Breaking-Change Gate',
+      description: 'Compares v1 vs v2 API schemas to flag removed endpoints, deleted fields, and type mutations, calculating the exact SemVer bump.',
+      tag: 'SemVer Gate',
+      sample: {
+        baseline_schema: {
+          'GET /api/v1/invoices': { id: 'string', amount: 'number', currency: 'string', tax_rate: 'number' },
+          'POST /api/v1/refunds': { invoice_id: 'string', reason: 'string' }
+        },
+        candidate_schema: {
+          'GET /api/v1/invoices': { id: 'string', amount: 'string', currency: 'string', status: 'string' }
+        }
+      },
+      solution: {
+        title: 'Backward-Compatible API Deprecation Shim',
+        description: 'Detects breaking API changes before release and generates a compatibility adapter.',
+        code: '# Click "Generate Practical Solution" to diff your v1/v2 API schemas.',
+        proof: 'SemVer Verified',
+        meta: ['Breaking-Change Gate', 'Type-Drift Check', 'Compat Shim']
+      }
+    },
+    'finops-carbon-optimizer': {
+      title: '23. FinOps Cost & Carbon Optimizer',
+      description: 'Calculates monthly cloud + LLM spend, idle compute waste, annual kgCO2e footprint, and synthesizes a KEDA scale-to-zero FinOps policy.',
+      tag: 'FinOps Green',
+      sample: {
+        vcpus: 16,
+        memory_gb: 64,
+        idle_ratio: 0.55,
+        region: 'us-east-1',
+        monthly_llm_tokens_m: 25
+      },
+      solution: {
+        title: 'KEDA Scale-to-Zero & Green Region FinOps Plan',
+        description: 'Quantifies USD savings and CO2e reductions across compute and LLM token routing.',
+        code: '# Click "Generate Practical Solution" to compute FinOps cost & carbon savings.',
+        proof: 'FinOps & ESG Ready',
+        meta: ['Compute Right-Sizing', 'LLM Token Tiering', 'CO2e Footprint']
+      }
+    },
+    'compliance-evidence-matrix': {
+      title: '24. Compliance Evidence Matrix',
+      description: 'Evaluates engineering controls against SOC 2 Type II, ISO 27001, HIPAA, and EU AI Act and emits a SHA-256 sealed attestation bundle.',
+      tag: 'SOC2 / AI Act',
+      sample: {
+        controls: {
+          mfa_and_rbac: true,
+          encryption_at_rest_and_transit: true,
+          immutable_audit_log: true,
+          automated_sbom_and_cve_gate: true,
+          zero_downtime_backup_restore_drill: true,
+          llm_prompt_guardrails_and_quota: true,
+          independent_penetration_test: false,
+          incident_response_tabletop: false
+        }
+      },
+      solution: {
+        title: 'SHA-256 Sealed Multi-Framework Compliance Bundle',
+        description: 'Maps controls to SOC 2, ISO 27001, HIPAA, and EU AI Act with cryptographic evidence seal.',
+        code: '// Click "Generate Practical Solution" to evaluate compliance readiness across all 4 frameworks.',
+        proof: 'SHA-256 Sealed',
+        meta: ['SOC 2 Type II', 'ISO 27001', 'HIPAA & EU AI Act']
+      }
     }
   };
 
@@ -824,7 +990,7 @@ class SRECircuitBreaker:
     lastResult = data;
     $('result').textContent = JSON.stringify(data, null, 2);
     $('download').disabled = false;
-    $('download-tests').disabled = !data?.pytest_source;
+    $('download-tests').disabled = !(data?.pytest_source || activeSolutionCode || modes[mode]?.solution?.code);
     $('summary').textContent = 'Actionable diagnostic & solution verified.';
   }
 
@@ -897,12 +1063,45 @@ class SRECircuitBreaker:
       'pqc-audit': 'pqc-audit',
       'defect-predictor': 'defect-predictor',
       'concurrency-analyzer': 'concurrency-analyzer',
-      'sre-budget-burn': 'sre-budget-burn'
+      'sre-budget-burn': 'sre-budget-burn',
+      'supply-chain-sbom': 'supply-chain-sbom',
+      'complexity-profiler': 'complexity-profiler',
+      'migration-verifier': 'migration-verifier',
+      'llm-guardrail-auditor': 'llm-guardrail-auditor',
+      'chaos-resilience': 'chaos-resilience',
+      'iac-zero-trust': 'iac-zero-trust',
+      'openapi-semver-gate': 'openapi-semver-gate',
+      'finops-carbon-optimizer': 'finops-carbon-optimizer',
+      'compliance-evidence-matrix': 'compliance-evidence-matrix'
     };
     let endpoint = endpointMap[mode] || mode;
 
     try {
       const res = await api(`/api/projects/${pid}/engineering/${endpoint}`, input);
+      if (res && res.solution_code) {
+        const dynamicProof = res.policy_gate || res.policy_status || res.release_gate || res.optimization_status || res.compliance_status || res.migration_verdict || res.security_posture || res.resilience_status || res.compliance || res.status || (m && m.solution ? m.solution.proof : 'Live Verified');
+        const dynamicMeta = [];
+        if (res.summary && typeof res.summary === 'object') {
+          for (const [k, v] of Object.entries(res.summary).slice(0, 4)) {
+            dynamicMeta.push(`${k.replace(/_/g, ' ')}: ${Array.isArray(v) ? (v.join(', ') || 'none') : v}`);
+          }
+        } else if (res.prediction_metrics) {
+          dynamicMeta.push(`Defect Prob: ${res.prediction_metrics.defect_probability}`);
+          dynamicMeta.push(`Maintainability: ${res.prediction_metrics.maintainability_index}`);
+          dynamicMeta.push(`Hotspots: ${res.prediction_metrics.cyclomatic_hotspots}`);
+        } else if (res.sre_metrics) {
+          dynamicMeta.push(`1h Burn: ${res.sre_metrics['1h_burn_rate']}`);
+          dynamicMeta.push(`Remaining: ${res.sre_metrics['30d_budget_remaining']}`);
+          dynamicMeta.push(`Action: ${res.sre_metrics.recommended_action}`);
+        }
+        displaySolution({
+          title: (m && m.solution ? m.solution.title : res.discipline || mode),
+          description: (m ? m.description : 'Live backend-synthesized engineering remediation.'),
+          code: res.solution_code,
+          proof: String(dynamicProof),
+          meta: dynamicMeta.length ? dynamicMeta : (m && m.solution ? m.solution.meta : ['Live Verified'])
+        });
+      }
       display(res);
     } catch (err) {
       display({

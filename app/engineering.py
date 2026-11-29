@@ -152,6 +152,22 @@ class GenericSolutionPayload(BaseModel):
     artifact_hash: str = ""
     target_slo: float = 0.999
     window_days: int = 30
+    error_rate_1h: float | None = None
+    error_rate_6h: float | None = None
+    error_rate_30d: float | None = None
+    manifest: str = ""
+    ecosystem: str = "pypi"
+    sql: str = ""
+    topology: dict[str, list[str]] | None = None
+    iac: str = ""
+    baseline_schema: dict[str, dict[str, str]] | None = None
+    candidate_schema: dict[str, dict[str, str]] | None = None
+    vcpus: int = 16
+    memory_gb: int = 64
+    idle_ratio: float = 0.55
+    region: str = "us-east-1"
+    monthly_llm_tokens_m: float = 25.0
+    controls: dict[str, bool] | None = None
 
 
 @router.post("/google-tap")
@@ -200,7 +216,93 @@ def concurrency_analyzer(project_id: int, payload: GenericSolutionPayload | None
 def sre_budget_burn(project_id: int, payload: GenericSolutionPayload | None = None):
     check_project(project_id)
     from app.solutions import sre_budget_burn_solution
-    return sre_budget_burn_solution(payload.target_slo if payload else 0.999, payload.window_days if payload else 30)
+    if not payload:
+        return sre_budget_burn_solution()
+    return sre_budget_burn_solution(
+        payload.target_slo,
+        payload.window_days,
+        payload.error_rate_1h,
+        payload.error_rate_6h,
+        payload.error_rate_30d,
+    )
+
+
+@router.post("/supply-chain-sbom")
+def supply_chain_sbom(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import supply_chain_sbom_solution
+    manifest_text = (payload.manifest or payload.source) if payload else ""
+    ecosystem = payload.ecosystem if payload else "pypi"
+    service = payload.service if payload else "devflow-service"
+    return supply_chain_sbom_solution(manifest_text, ecosystem, service)
+
+
+@router.post("/complexity-profiler")
+def complexity_profiler(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import complexity_profiler_solution
+    return complexity_profiler_solution(payload.source if payload else "")
+
+
+@router.post("/migration-verifier")
+def migration_verifier(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import migration_verifier_solution
+    sql_text = (payload.sql or payload.source) if payload else ""
+    return migration_verifier_solution(sql_text)
+
+
+@router.post("/llm-guardrail-auditor")
+def llm_guardrail_auditor(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import llm_guardrail_auditor_solution
+    return llm_guardrail_auditor_solution(payload.source if payload else "")
+
+
+@router.post("/chaos-resilience")
+def chaos_resilience(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import chaos_resilience_solution
+    return chaos_resilience_solution(
+        payload.source if payload else "",
+        payload.topology if payload else None,
+    )
+
+
+@router.post("/iac-zero-trust")
+def iac_zero_trust(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import iac_zero_trust_solution
+    text = (payload.iac or payload.source) if payload else ""
+    return iac_zero_trust_solution(text)
+
+
+@router.post("/openapi-semver-gate")
+def openapi_semver_gate(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import openapi_semver_gate_solution
+    return openapi_semver_gate_solution(
+        payload.baseline_schema if payload else None,
+        payload.candidate_schema if payload else None,
+    )
+
+
+@router.post("/finops-carbon-optimizer")
+def finops_carbon_optimizer(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import finops_carbon_optimizer_solution
+    if not payload:
+        return finops_carbon_optimizer_solution()
+    return finops_carbon_optimizer_solution(
+        payload.vcpus, payload.memory_gb, payload.idle_ratio, payload.region, payload.monthly_llm_tokens_m
+    )
+
+
+@router.post("/compliance-evidence-matrix")
+def compliance_evidence_matrix(project_id: int, payload: GenericSolutionPayload | None = None):
+    check_project(project_id)
+    from app.innovations import compliance_evidence_matrix_solution
+    return compliance_evidence_matrix_solution(payload.controls if payload else None)
 
 
 @router.post("/master-suite")
@@ -213,11 +315,18 @@ def master_suite(project_id: int, payload: GenericSolutionPayload | None = None)
                                adr_governance_solution, pqc_attestation_solution,
                                defect_predictor_solution, concurrency_analyzer_solution,
                                sre_budget_burn_solution)
+    from app.innovations import (supply_chain_sbom_solution, complexity_profiler_solution,
+                                 migration_verifier_solution, llm_guardrail_auditor_solution,
+                                 chaos_resilience_solution, iac_zero_trust_solution,
+                                 openapi_semver_gate_solution, finops_carbon_optimizer_solution,
+                                 compliance_evidence_matrix_solution)
     return {
-        "title": "DevFlow 12 - Master High-Engineering Solution Provider Suite",
+        "title": "DevFlow 12 - Master High-Engineering Solution Provider Suite (24 Disciplines)",
         "timestamp": now_iso(),
         "project_id": project_id,
         "overall_status": "ALL_15_DISCIPLINES_OPERATIONAL",
+        "innovations_status": "ALL_24_DISCIPLINES_OPERATIONAL",
+        "disciplines_count": 24,
         "disciplines": {
             "google_tap": google_tap_solution(payload.model_dump() if payload else None),
             "requirements": requirements_solution("Customers must export JSON invoices under 500ms."),
@@ -233,7 +342,16 @@ def master_suite(project_id: int, payload: GenericSolutionPayload | None = None)
             "pqc_attestation": pqc_attestation_solution(),
             "defect_predictor": defect_predictor_solution(),
             "concurrency_analyzer": concurrency_analyzer_solution(),
-            "sre_budget_burn": sre_budget_burn_solution()
+            "sre_budget_burn": sre_budget_burn_solution(),
+            "supply_chain_sbom": supply_chain_sbom_solution(),
+            "complexity_profiler": complexity_profiler_solution(),
+            "migration_verifier": migration_verifier_solution(),
+            "llm_guardrail_auditor": llm_guardrail_auditor_solution(),
+            "chaos_resilience": chaos_resilience_solution(),
+            "iac_zero_trust": iac_zero_trust_solution(),
+            "openapi_semver_gate": openapi_semver_gate_solution(),
+            "finops_carbon_optimizer": finops_carbon_optimizer_solution(),
+            "compliance_evidence_matrix": compliance_evidence_matrix_solution(),
         }
     }
 

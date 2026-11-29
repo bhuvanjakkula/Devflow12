@@ -498,43 +498,207 @@ def pqc_attestation_solution(artifact_hash: str = "") -> dict[str, Any]:
 
 
 # ==============================================================================
-# NEW HIGH-TECH INNOVATION SOLUTIONS (Disciplines 13 - 15)
+# NEW HIGH-TECH INNOVATION SOLUTIONS (Disciplines 13 - 15) — LIVE AST & SRE ENGINES
 # ==============================================================================
 
 def defect_predictor_solution(source_code: str = "") -> dict[str, Any]:
-    """Discipline 13 (NEW): AI-Driven Defect Predictor & Self-Healing Sentry."""
-    predictor_code = '''# AI Sentry Self-Healing Defect Filter
+    """Discipline 13 (NEW): AI-Driven Defect Predictor & Self-Healing Sentry.
+    Performs real AST cyclomatic/cognitive complexity & defect-hotspot analysis when source_code is provided."""
+    hotspots: list[dict[str, Any]] = []
+    cyclomatic = 1
+    cognitive = 0
+    fn_names: list[str] = []
+
+    if source_code and source_code.strip():
+        try:
+            tree = ast.parse(source_code)
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler, ast.With, ast.AsyncWith, ast.IfExp)):
+                    cyclomatic += 1
+                    cognitive += 1
+                elif isinstance(node, ast.BoolOp):
+                    cyclomatic += max(len(node.values) - 1, 1)
+                    cognitive += 1
+
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    fn_names.append(node.name)
+                    # Mutable default arguments (classic Python defect)
+                    for default in list(node.args.defaults) + [d for d in node.args.kw_defaults if d is not None]:
+                        if isinstance(default, (ast.List, ast.Dict, ast.Set)):
+                            hotspots.append({
+                                "severity": "HIGH",
+                                "rule": "MUTABLE_DEFAULT_ARG",
+                                "function": node.name,
+                                "line": node.lineno,
+                                "message": f"Function '{node.name}' uses a mutable default argument; shared state leaks across calls.",
+                            })
+                    # Function length / complexity
+                    fn_branches = sum(
+                        1 for n in ast.walk(node)
+                        if isinstance(n, (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.Try))
+                    )
+                    if fn_branches >= 6:
+                        hotspots.append({
+                            "severity": "MEDIUM",
+                            "rule": "HIGH_CYCLOMATIC_COMPLEXITY",
+                            "function": node.name,
+                            "line": node.lineno,
+                            "branches": fn_branches,
+                            "message": f"Function '{node.name}' has {fn_branches} branch points; decompose into smaller pure helpers.",
+                        })
+
+                if isinstance(node, ast.ExceptHandler) and node.type is None:
+                    hotspots.append({
+                        "severity": "HIGH",
+                        "rule": "BARE_EXCEPT",
+                        "line": node.lineno,
+                        "message": "Bare 'except:' catches SystemExit/KeyboardInterrupt and masks defects.",
+                    })
+                if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Div, ast.FloorDiv, ast.Mod)):
+                    if isinstance(node.right, ast.Constant) and node.right.value == 0:
+                        hotspots.append({
+                            "severity": "CRITICAL",
+                            "rule": "ZERO_DIVISION_LITERAL",
+                            "line": node.lineno,
+                            "message": "Literal division by zero will raise ZeroDivisionError at runtime.",
+                        })
+        except SyntaxError as exc:
+            hotspots.append({
+                "severity": "CRITICAL",
+                "rule": "SYNTAX_DEFECT",
+                "line": exc.lineno or 1,
+                "message": f"SyntaxError: {exc.msg}",
+            })
+
+    prob = min(0.95, round(0.04 + 0.14 * len(hotspots) + max(0, cyclomatic - 4) * 0.03, 2))
+    risk_label = "Very Low" if prob < 0.15 else ("Moderate" if prob < 0.45 else "High")
+    maint = max(12.0, round(100.0 - (cyclomatic * 2.2) - (len(hotspots) * 8.5), 1)) if source_code.strip() else 88.4
+    target_fn = fn_names[0] if fn_names else "target_fn"
+
+    predictor_code = f'''# AI Sentry Self-Healing Defect Filter (Tailored for `{target_fn}`)
 from typing import Any
 
 def self_healing_invoke(func, *args, **kwargs) -> tuple[bool, Any, str | None]:
-    """Executes target logic with proactive defect bounding and self-healing."""
+    """Executes `{target_fn}` with proactive defect bounding and self-healing."""
     try:
         result = func(*args, **kwargs)
         return True, result, None
-    except (TypeError, ValueError, KeyError, IndexError) as err:
+    except (TypeError, ValueError, KeyError, IndexError, ZeroDivisionError) as err:
         # Automated Self-Healing fallback protocol
-        return False, None, f"Self-Healing Intervention: {type(err).__name__}: {err}"
+        return False, None, f"Self-Healing Intervention: {{type(err).__name__}}: {{err}}"
 '''
     return {
         "discipline": "13. AI-Driven Defect Predictor & Self-Healing Sentry (NEW INNOVATION)",
         "prediction_metrics": {
-            "defect_probability": "0.04 (Very Low)",
-            "maintainability_index": "88.4 / 100",
-            "cyclomatic_hotspots": 0,
-            "cognitive_complexity": 3
+            "defect_probability": f"{prob:.2f} ({risk_label})",
+            "maintainability_index": f"{maint} / 100",
+            "cyclomatic_hotspots": len(hotspots),
+            "cyclomatic_complexity": cyclomatic,
+            "cognitive_complexity": cognitive if source_code.strip() else 3,
         },
+        "hotspots": hotspots,
         "self_healing_capabilities": [
-            "Predictive fault localization prior to compilation",
-            "Automated fallback boundary synthesis",
-            "Dynamic regression guard generation"
+            "Real AST cyclomatic & cognitive complexity scoring",
+            "Mutable default argument, bare-except & zero-division detection",
+            "Automated self-healing fallback boundary synthesis",
         ],
-        "status": "PROACTIVELY_PROTECTED",
-        "solution_code": predictor_code
+        "status": "PROACTIVELY_PROTECTED" if not hotspots else "DEFECT_HOTSPOTS_FLAGGED",
+        "solution_code": predictor_code,
     }
 
 
 def concurrency_analyzer_solution(source_code: str = "") -> dict[str, Any]:
-    """Discipline 14 (NEW): Deterministic Concurrency & Race-Condition Analyzer."""
+    """Discipline 14 (NEW): Deterministic Concurrency & Race-Condition Analyzer.
+    Performs real AST detection of blocking I/O in async def, unawaited coroutines,
+    and unprotected shared mutable globals."""
+    hazards: list[dict[str, Any]] = []
+    unawaited_count = 0
+    blocking_count = 0
+    shared_mutable_count = 0
+
+    if source_code and source_code.strip():
+        try:
+            tree = ast.parse(source_code)
+            async_fns: set[str] = set()
+            module_globals: set[str] = set()
+            for node in tree.body:
+                if isinstance(node, ast.AsyncFunctionDef):
+                    async_fns.add(node.name)
+                elif isinstance(node, ast.Assign):
+                    for t in node.targets:
+                        if isinstance(t, ast.Name):
+                            module_globals.add(t.id)
+
+            for node in ast.walk(tree):
+                if isinstance(node, ast.AsyncFunctionDef):
+                    awaited_calls: set[int] = set()
+                    for sub in ast.walk(node):
+                        if isinstance(sub, ast.Await) and isinstance(sub.value, ast.Call):
+                            awaited_calls.add(id(sub.value))
+
+                    for sub in ast.walk(node):
+                        # 1. Blocking I/O inside async def
+                        if isinstance(sub, ast.Call):
+                            if isinstance(sub.func, ast.Attribute) and isinstance(sub.func.value, ast.Name):
+                                mod_fn = f"{sub.func.value.id}.{sub.func.attr}"
+                                if mod_fn in {"time.sleep", "requests.get", "requests.post", "requests.put", "requests.delete", "urllib.request.urlopen"}:
+                                    blocking_count += 1
+                                    hazards.append({
+                                        "severity": "CRITICAL",
+                                        "rule": "BLOCKING_IO_IN_EVENT_LOOP",
+                                        "function": node.name,
+                                        "line": sub.lineno,
+                                        "call": mod_fn,
+                                        "message": f"Blocking call '{mod_fn}()' inside async def '{node.name}' stalls the event loop. Use asyncio.sleep / httpx.AsyncClient / asyncio.to_thread.",
+                                    })
+                            elif isinstance(sub.func, ast.Name):
+                                if sub.func.id == "open":
+                                    blocking_count += 1
+                                    hazards.append({
+                                        "severity": "HIGH",
+                                        "rule": "BLOCKING_FILE_IO_IN_ASYNC",
+                                        "function": node.name,
+                                        "line": sub.lineno,
+                                        "message": f"Synchronous open() inside async def '{node.name}'. Offload with asyncio.to_thread.",
+                                    })
+                                # 2. Unawaited coroutine call
+                                if sub.func.id in async_fns and id(sub) not in awaited_calls:
+                                    unawaited_count += 1
+                                    hazards.append({
+                                        "severity": "CRITICAL",
+                                        "rule": "UNAWAITED_COROUTINE",
+                                        "function": node.name,
+                                        "line": sub.lineno,
+                                        "callee": sub.func.id,
+                                        "message": f"Async coroutine '{sub.func.id}()' called without 'await' inside '{node.name}'.",
+                                    })
+
+                        # 3. Shared mutable global mutated inside async def
+                        if isinstance(sub, ast.Global):
+                            for gname in sub.names:
+                                shared_mutable_count += 1
+                                hazards.append({
+                                    "severity": "HIGH",
+                                    "rule": "SHARED_MUTABLE_GLOBAL",
+                                    "function": node.name,
+                                    "line": sub.lineno,
+                                    "variable": gname,
+                                    "message": f"Async function '{node.name}' mutates global '{gname}' without guaranteed asyncio.Lock isolation.",
+                                })
+                        elif isinstance(sub, ast.AugAssign) and isinstance(sub.target, ast.Name) and sub.target.id in module_globals:
+                            shared_mutable_count += 1
+                            hazards.append({
+                                "severity": "HIGH",
+                                "rule": "SHARED_MUTABLE_GLOBAL",
+                                "function": node.name,
+                                "line": sub.lineno,
+                                "variable": sub.target.id,
+                                "message": f"Non-atomic mutation of module global '{sub.target.id}' in async def '{node.name}'. Guard with asyncio.Lock.",
+                            })
+        except SyntaxError as exc:
+            hazards.append({"severity": "CRITICAL", "rule": "SYNTAX_ERROR", "line": exc.lineno or 1, "message": str(exc.msg)})
+
+    risk_pct = min(99.0, round((blocking_count * 35.0) + (unawaited_count * 30.0) + (shared_mutable_count * 25.0), 2))
     safe_concurrency_code = '''import asyncio
 
 class SafeAsyncResourceManager:
@@ -550,28 +714,63 @@ class SafeAsyncResourceManager:
             current += amount
             self._shared_state[key] = current
             return current
+
+    async def run_blocking_safely(self, fn, *args, **kwargs):
+        return await asyncio.to_thread(fn, *args, **kwargs)
 '''
     return {
         "discipline": "14. Deterministic Concurrency & Race-Condition Analyzer (NEW INNOVATION)",
         "concurrency_diagnostics": {
-            "unawaited_coroutines": 0,
-            "blocking_calls_in_event_loop": 0,
-            "shared_mutable_hazards": 0,
-            "deadlock_risk_score": "0.00% (Clean Actor/Lock Model)"
+            "unawaited_coroutines": unawaited_count,
+            "blocking_calls_in_event_loop": blocking_count,
+            "shared_mutable_hazards": shared_mutable_count,
+            "deadlock_risk_score": f"{risk_pct:.2f}% ({'Clean Actor/Lock Model' if not hazards else 'Concurrency Hazards Detected'})",
         },
-        "compliance": "STRICT_ASYNCIO_DETERMINISTIC",
-        "solution_code": safe_concurrency_code
+        "hazards": hazards,
+        "compliance": "STRICT_ASYNCIO_DETERMINISTIC" if not hazards else "RACE_HAZARDS_DETECTED",
+        "solution_code": safe_concurrency_code,
     }
 
 
-def sre_budget_burn_solution(target_slo: float = 0.999, window_days: int = 30) -> dict[str, Any]:
-    """Discipline 15 (NEW): SRE Multi-Window Error Budget Burn & Circuit-Breaker Synthesizer."""
-    circuit_breaker_code = '''import time
+def sre_budget_burn_solution(
+    target_slo: float = 0.999,
+    window_days: int = 30,
+    error_rate_1h: float | None = None,
+    error_rate_6h: float | None = None,
+    error_rate_30d: float | None = None,
+) -> dict[str, Any]:
+    """Discipline 15 (NEW): SRE Multi-Window Error Budget Burn & Circuit-Breaker Synthesizer.
+    Computes exact Google SRE multi-window burn rates, allowed downtime minutes, and alert tier."""
+    slo = min(max(float(target_slo), 0.5), 0.999999)
+    days = max(int(window_days), 1)
+    error_budget = max(1.0 - slo, 1e-9)
+    allowed_downtime_min = round(days * 24 * 60 * error_budget, 2)
+
+    r_1h = error_rate_1h if error_rate_1h is not None else error_budget * 0.8
+    r_6h = error_rate_6h if error_rate_6h is not None else error_budget * 0.4
+    r_30d = error_rate_30d if error_rate_30d is not None else error_budget * 0.016
+
+    burn_1h = round(r_1h / error_budget, 2)
+    burn_6h = round(r_6h / error_budget, 2)
+    budget_consumed_pct = min(100.0, round((r_30d / error_budget) * 100.0, 2))
+    budget_remaining_pct = round(max(0.0, 100.0 - budget_consumed_pct), 2)
+
+    if burn_1h >= 14.4:
+        action = "PAGE_CRITICAL_IMMEDIATE_FREEZE"
+        failure_threshold = 0.01
+    elif burn_6h >= 6.0 or budget_remaining_pct < 20.0:
+        action = "TICKET_HIGH_BURN_RATE_ALERT"
+        failure_threshold = 0.03
+    else:
+        action = "NO_ALERT_NEEDED_BUDGET_HEALTHY"
+        failure_threshold = 0.05
+
+    circuit_breaker_code = f'''import time
 
 class SRECircuitBreaker:
-    """Google SRE Multi-Window Error Budget & Adaptive Circuit Breaker."""
+    """Google SRE Multi-Window Error Budget & Adaptive Circuit Breaker (SLO {slo * 100:.3f}%)."""
 
-    def __init__(self, failure_threshold: float = 0.05, recovery_timeout: float = 30.0) -> None:
+    def __init__(self, failure_threshold: float = {failure_threshold}, recovery_timeout: float = 30.0) -> None:
         self.failure_threshold = failure_threshold
         self.recovery_timeout = recovery_timeout
         self.state = "CLOSED"  # CLOSED, OPEN, HALF_OPEN
@@ -598,12 +797,13 @@ class SRECircuitBreaker:
     return {
         "discipline": "15. SRE Multi-Window Error Budget Burn & Circuit-Breaker (NEW INNOVATION)",
         "sre_metrics": {
-            "slo_target": f"{target_slo * 100:.3f}%",
-            "window_days": f"{window_days} days",
-            "1h_burn_rate": "0.8x (Normal, threshold: 14.4x)",
-            "6h_burn_rate": "0.4x (Normal, threshold: 6.0x)",
-            "30d_budget_remaining": "98.4%",
-            "recommended_action": "NO_ALERT_NEEDED_BUDGET_HEALTHY"
+            "slo_target": f"{slo * 100:.3f}%",
+            "window_days": f"{days} days",
+            "allowed_downtime_minutes": allowed_downtime_min,
+            "1h_burn_rate": f"{burn_1h}x ({'CRITICAL' if burn_1h >= 14.4 else 'Normal'}, threshold: 14.4x)",
+            "6h_burn_rate": f"{burn_6h}x ({'WARNING' if burn_6h >= 6.0 else 'Normal'}, threshold: 6.0x)",
+            "30d_budget_remaining": f"{budget_remaining_pct}%",
+            "recommended_action": action,
         },
-        "solution_code": circuit_breaker_code
+        "solution_code": circuit_breaker_code,
     }

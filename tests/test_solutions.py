@@ -126,12 +126,12 @@ def test_owner_signup_and_support_enquiry(monkeypatch):
         # Test support enquiry GET
         res_supp_get = client.get('/api/support/enquiry')
         assert res_supp_get.status_code == 200
-        assert res_supp_get.json()['support_email'] == 'bjtmusic12@gmail.com'
+        assert res_supp_get.json()['support_email'] == 'contact@apolloaiglobalcompany.com'
 
         # Test support enquiry POST
-        res_supp_post = client.post('/api/support/enquiry', json={'name': 'Test User', 'message': 'Need assistance', 'to': 'bjtmusic12@gmail.com'})
+        res_supp_post = client.post('/api/support/enquiry', json={'name': 'Test User', 'message': 'Need assistance', 'to': 'contact@apolloaiglobalcompany.com'})
         assert res_supp_post.status_code == 200
-        assert 'bjtmusic12@gmail.com' in res_supp_post.json()['support_email']
+        assert 'contact@apolloaiglobalcompany.com' in res_supp_post.json()['support_email']
         # Test pricing endpoint
         res_price = client.get('/api/pricing')
         assert res_price.status_code == 200
